@@ -1,10 +1,14 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaTimes, FaChevronLeft, FaChevronRight, FaExpand } from "react-icons/fa";
+import { FaTimes, FaChevronLeft, FaChevronRight, FaExpand, FaPlay, FaPause } from "react-icons/fa";
 
 // 01,02,05,06,07,08,09 = portrait | 03,04 = landscape
 const PHOTOS = [
+  { src: "/images/1.jpeg", alt: "Memory 1", label: "20 Days to Go",      portrait: true  },
+  { src: "/images/2.jpeg", alt: "Memory 1", label: "15 Days to Go",      portrait: true  },
+  { src: "/images/3.jpeg", alt: "Memory 1", label: "5 Days to Go",      portrait: true  },
+  { src: "/images/4.jpeg", alt: "Memory 1", label: "1 Day to Go",      portrait: true  },
   { src: "/images/01.jpeg", alt: "Memory 1", label: "Us ♥",      portrait: true  },
   { src: "/images/02.jpeg", alt: "Memory 2", label: "Together",  portrait: true  },
   { src: "/images/03.jpeg", alt: "Memory 3", label: "Candid",    portrait: false },
@@ -16,7 +20,89 @@ const PHOTOS = [
   { src: "/images/09.jpeg", alt: "Memory 9", label: "Always",    portrait: true  },
 ];
 
-/* ── Lightbox ── */
+/* ── Slideshow ── */
+function Slideshow({ onClose }) {
+  const [current, setCurrent] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const timerRef = useRef(null);
+
+  const next = () => setCurrent(i => (i + 1) % PHOTOS.length);
+  const prev = () => setCurrent(i => (i - 1 + PHOTOS.length) % PHOTOS.length);
+
+  useEffect(() => {
+    if (playing) {
+      timerRef.current = setInterval(next, 3000);
+    } else {
+      clearInterval(timerRef.current);
+    }
+    return () => clearInterval(timerRef.current);
+  }, [playing, current]);
+
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 bg-black flex flex-col items-center justify-center">
+
+      {/* top bar */}
+      <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-5 py-4 z-10">
+        <span className="font-poppins text-white/50 text-xs tracking-widest uppercase">Slideshow · {current + 1} / {PHOTOS.length}</span>
+        <div className="flex items-center gap-3">
+          <button onClick={() => setPlaying(p => !p)}
+            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors">
+            {playing ? <FaPause className="text-xs" /> : <FaPlay className="text-xs" />}
+          </button>
+          <button onClick={onClose}
+            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors">
+            <FaTimes />
+          </button>
+        </div>
+      </div>
+
+      {/* progress bar */}
+      {playing && (
+        <div className="absolute top-0 left-0 right-0 h-0.5 bg-white/10 z-10">
+          <motion.div key={current} className="h-full bg-gold"
+            initial={{ width: "0%" }} animate={{ width: "100%" }}
+            transition={{ duration: 3, ease: "linear" }} />
+        </div>
+      )}
+
+      {/* image */}
+      <AnimatePresence mode="wait">
+        <motion.img key={current}
+          src={PHOTOS[current].src} alt={PHOTOS[current].alt}
+          initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.5 }}
+          className="max-h-[85vh] max-w-[92vw] object-contain rounded-xl shadow-2xl" />
+      </AnimatePresence>
+
+      {/* label */}
+      <motion.p key={current + "label"} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+        className="absolute bottom-16 font-playfair italic text-white/70 text-lg">
+        {PHOTOS[current].label}
+      </motion.p>
+
+      {/* prev / next */}
+      <button onClick={prev}
+        className="absolute left-3 md:left-8 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+        <FaChevronLeft />
+      </button>
+      <button onClick={next}
+        className="absolute right-3 md:right-8 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+        <FaChevronRight />
+      </button>
+
+      {/* dot indicators */}
+      <div className="absolute bottom-6 flex gap-1.5">
+        {PHOTOS.map((_, i) => (
+          <button key={i} onClick={() => setCurrent(i)}
+            className={`h-1.5 rounded-full transition-all duration-300 ${i === current ? "w-5 bg-gold" : "w-1.5 bg-white/30"}`} />
+        ))}
+      </div>
+    </motion.div>
+  );
+}
+
+
 function Lightbox({ lb, setLb }) {
   const prev = () => setLb(l => (l > 0 ? l - 1 : PHOTOS.length - 1));
   const next = () => setLb(l => (l < PHOTOS.length - 1 ? l + 1 : 0));
@@ -78,19 +164,29 @@ function Cell({ photo, index, onClick, className, style }) {
 
 export default function Gallery() {
   const [lb, setLb] = useState(null);
+  const [slideshow, setSlideshow] = useState(false);
   const P = PHOTOS;
 
   return (
     <section id="gallery" className="py-16 md:py-20">
+
+      <AnimatePresence>
+        {slideshow && <Slideshow onClose={() => setSlideshow(false)} />}
+      </AnimatePresence>
 
       {/* header */}
       <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }} className="text-center mb-10 px-4">
         <p className="font-poppins text-brown/60 uppercase tracking-widest text-xs mb-2">Memories</p>
         <h2 className="font-playfair text-3xl sm:text-4xl md:text-5xl text-brown mb-4">Our Gallery 📸</h2>
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex items-center justify-center gap-3 mb-5">
           <div className="h-px w-12 bg-gold/40" /><span className="text-gold">✦</span><div className="h-px w-12 bg-gold/40" />
         </div>
+        <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+          onClick={() => setSlideshow(true)}
+          className="gold-shimmer text-white font-poppins text-xs font-semibold px-6 py-2.5 rounded-full shadow-lg flex items-center gap-2 mx-auto">
+          <FaPlay className="text-[10px]" /> Start Slideshow
+        </motion.button>
       </motion.div>
 
       {/* ══ MOBILE (<md) ══
