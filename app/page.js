@@ -3,14 +3,14 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import Navbar from "../components/Navbar";
 import Hero from "../sections/Hero";
-import EventsScratch from "../sections/EventsScratch";
-import Gallery from "../sections/Gallery";
-import Venue from "../sections/Venue";
-import Footer from "../sections/Footer";
-import Countdown from "../components/Countdown";
 
-const MusicPlayer = dynamic(() => import("../components/MusicPlayer"), { ssr: false });
-const Particles   = dynamic(() => import("../components/Particles"),   { ssr: false });
+const EventsScratch = dynamic(() => import("../sections/EventsScratch"), { ssr: false });
+const Gallery       = dynamic(() => import("../sections/Gallery"),       { ssr: false });
+const Venue         = dynamic(() => import("../sections/Venue"),         { ssr: false });
+const Footer        = dynamic(() => import("../sections/Footer"),        { ssr: false });
+const Countdown     = dynamic(() => import("../components/Countdown"),   { ssr: false });
+const MusicPlayer   = dynamic(() => import("../components/MusicPlayer"), { ssr: false });
+const Particles     = dynamic(() => import("../components/Particles"),   { ssr: false });
 
 const Divider = () => <div className="section-divider mx-6 md:mx-20" />;
 

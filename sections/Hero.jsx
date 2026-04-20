@@ -120,8 +120,8 @@ export default function Hero({ onOpen }) {
           {/* petals — all screens */}
           {mounted && PETALS.map((p, i) => (
             <motion.div key={i} className="absolute pointer-events-none text-blush/60 select-none z-20"
-              style={{ left: p.left, top: "-30px", fontSize: p.size }}
-              animate={{ y: ["0vh", "110vh"], rotate: [0, 360], x: [0, 25, -15, 8, 0] }}
+              style={{ left: p.left, top: "-30px", fontSize: p.size, willChange: "transform" }}
+              animate={{ y: ["0vh", "110vh"], rotate: [0, 360] }}
               transition={{ duration: p.dur, delay: p.delay, repeat: Infinity, ease: "linear" }}>
               ✿
             </motion.div>
@@ -149,7 +149,7 @@ export default function Hero({ onOpen }) {
                 alt="Shubham & Apurva"
                 fill
                 priority
-                sizes="100vw"
+                sizes="(max-width: 768px) 100vw, 0vw"
                 className="object-cover object-top"
               />
               {/* subtle bottom fade into text block */}

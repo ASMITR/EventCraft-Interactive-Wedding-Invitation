@@ -54,7 +54,11 @@ export default function Countdown() {
 
   useEffect(() => {
     setTime(getTimeLeft());
-    const id = setInterval(() => setTime(getTimeLeft()), 1000);
+    const id = setInterval(() => setTime(prev => {
+      const next = getTimeLeft();
+      if (next.seconds === prev.seconds) return prev;
+      return next;
+    }), 1000);
     return () => clearInterval(id);
   }, []);
 
